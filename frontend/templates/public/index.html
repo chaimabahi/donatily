@@ -9,17 +9,17 @@
     <div class="container-fluid px-lg-5">
         <div class="row align-items-center g-5">
             <div class="col-lg-7">
-                <span class="badge bg-white text-success px-3 py-2 rounded-pill fw-bold mb-3 shadow-sm">
-                    <i class="bi bi-shield-check me-1"></i> Plateforme solidaire certifiée en Tunisie
-                </span>
-                <h1 class="display-4 fw-extrabold mb-3">
+                <div class="hero-badge">
+                    <i class="bi bi-shield-check"></i> Plateforme solidaire certifiée en Tunisie
+                </div>
+                <h1 class="display-4 fw-bold mb-3 text-white" style="letter-spacing:-0.03em;">
                     Connectons la générosité des commerçants à l'impact des associations.
                 </h1>
-                <p class="lead mb-4 text-white-50">
+                <p class="lead mb-4" style="color: rgba(255, 255, 255, 0.85); font-size: 1.15rem;">
                     Donatily transforme les invendus, surplus et dons en opportunités vitales pour les clubs caritatifs et familles vulnérables à travers toute la Tunisie.
                 </p>
                 <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
-                    <a href="{% url 'portal-explore-products' %}" class="btn btn-warning btn-lg px-4 fw-bold shadow">
+                    <a href="{% url 'portal-explore-products' %}" class="btn btn-light btn-lg px-4 fw-bold" style="color: var(--primary);">
                         <i class="bi bi-search me-2"></i> Parcourir les dons disponibles
                     </a>
                     <a href="{% url 'portal-register-merchant' %}" class="btn btn-outline-light btn-lg px-4 fw-semibold">
@@ -29,38 +29,38 @@
             </div>
 
             <div class="col-lg-5">
-                <div class="card border-0 rounded-4 shadow-lg p-4 bg-white text-dark">
-                    <h5 class="fw-bold mb-3 text-success d-flex align-items-center gap-2">
-                        <i class="bi bi-pie-chart-fill"></i> Impact Solidaire en Direct
+                <div class="card rounded-4 p-4" style="border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: var(--shadow-xl); background: #FFFFFF;">
+                    <h5 class="fw-bold mb-3 d-flex align-items-center gap-2" style="color:var(--gray-900);">
+                        <i class="bi bi-shield-check" style="color: var(--primary);"></i> Impact Solidaire Certifié
                     </h5>
                     <div class="row g-3">
                         <div class="col-6">
-                            <div class="p-3 bg-light rounded-3 text-center">
-                                <h3 class="fw-bold text-success mb-1">{{ total_saved_meals|default:"14,250" }}</h3>
-                                <div class="small text-muted">Repas & lots sauvés</div>
+                            <div class="p-3 rounded-3 text-center" style="background: var(--gray-50); border: 1px solid var(--border);">
+                                <h3 class="fw-bold mb-1" style="color: var(--green);">{{ total_saved_meals|default:"14,250" }}</h3>
+                                <div class="small text-muted">Repas &amp; lots sauvés</div>
                             </div>
                         </div>
                         <div class="col-6">
-                            <div class="p-3 bg-light rounded-3 text-center">
-                                <h3 class="fw-bold text-primary mb-1">{{ total_associations_count|default:"48" }}</h3>
+                            <div class="p-3 rounded-3 text-center" style="background: var(--gray-50); border: 1px solid var(--border);">
+                                <h3 class="fw-bold mb-1" style="color: var(--primary);">{{ total_associations_count|default:"48" }}</h3>
                                 <div class="small text-muted">Associations actives</div>
                             </div>
                         </div>
                         <div class="col-6">
-                            <div class="p-3 bg-light rounded-3 text-center">
-                                <h3 class="fw-bold text-warning mb-1">{{ total_merchants_count|default:"86" }}</h3>
+                            <div class="p-3 rounded-3 text-center" style="background: var(--gray-50); border: 1px solid var(--border);">
+                                <h3 class="fw-bold mb-1" style="color: var(--amber);">{{ total_merchants_count|default:"86" }}</h3>
                                 <div class="small text-muted">Commerces solidaires</div>
                             </div>
                         </div>
                         <div class="col-6">
-                            <div class="p-3 bg-light rounded-3 text-center">
-                                <h3 class="fw-bold text-danger mb-1">{{ total_kg_co2|default:"8,900" }} kg</h3>
+                            <div class="p-3 rounded-3 text-center" style="background: var(--gray-50); border: 1px solid var(--border);">
+                                <h3 class="fw-bold mb-1" style="color: var(--red);">{{ total_kg_co2|default:"8,900" }} kg</h3>
                                 <div class="small text-muted">Émissions CO₂ évitées</div>
                             </div>
                         </div>
                     </div>
-                    <div class="mt-4 p-3 rounded-3" style="background-color: #ecfdf5; border-left: 4px solid #059669;">
-                        <div class="small text-success fw-bold"><i class="bi bi-geo-alt-fill me-1"></i> Présent dans les gouvernorats :</div>
+                    <div class="mt-4 p-3 rounded-3" style="background-color: var(--primary-light); border-left: 4px solid var(--primary);">
+                        <div class="small fw-bold" style="color: var(--primary);"><i class="bi bi-geo-alt-fill me-1"></i> Présent dans les gouvernorats :</div>
                         <div class="small text-muted">Grand Tunis, Sfax, Sousse, Monastir, Nabeul, Bizerte.</div>
                     </div>
                 </div>
@@ -73,15 +73,15 @@
 <section class="py-5 bg-white">
     <div class="container-fluid px-lg-5">
         <div class="text-center max-w-xl mx-auto mb-5">
-            <span class="text-uppercase text-success fw-bold small">Modèle d'Économie Circulaire</span>
-            <h2 class="fw-bold">Comment fonctionne Donatily ?</h2>
+            <span class="text-uppercase fw-bold small" style="color: var(--primary); letter-spacing: 0.08em;">Modèle d'Économie Circulaire</span>
+            <h2 class="fw-bold mt-1">Comment fonctionne Donatily ?</h2>
             <p class="text-muted">Un cycle transparent, sécurisé et traçable de la publication jusqu'à la distribution.</p>
         </div>
 
         <div class="row g-4">
             <div class="col-md-4">
-                <div class="p-4 rounded-4 border bg-light h-100 text-center">
-                    <div class="stat-icon green mx-auto mb-3">
+                <div class="p-4 rounded-4 border h-100 text-center" style="background: var(--gray-50);">
+                    <div class="stat-icon indigo mx-auto mb-3">
                         <i class="bi bi-box-arrow-up"></i>
                     </div>
                     <h5 class="fw-bold">1. Le commerçant publie</h5>
@@ -91,22 +91,22 @@
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="p-4 rounded-4 border bg-light h-100 text-center">
-                    <div class="stat-icon blue mx-auto mb-3">
+                <div class="p-4 rounded-4 border h-100 text-center" style="background: var(--gray-50);">
+                    <div class="stat-icon purple mx-auto mb-3">
                         <i class="bi bi-bag-check"></i>
                     </div>
                     <h5 class="fw-bold">2. L'association réserve</h5>
                     <p class="text-muted small">
-                        Les associations vérifiées réservent les lots avec leurs crédits solidaires ou gratuitement pour les dons directs.
+                        Les associations réservent directement les lots et dons solidaires sans frais ni crédits requis.
                     </p>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="p-4 rounded-4 border bg-light h-100 text-center">
-                    <div class="stat-icon amber mx-auto mb-3">
+                <div class="p-4 rounded-4 border h-100 text-center" style="background: var(--gray-50);">
+                    <div class="stat-icon green mx-auto mb-3">
                         <i class="bi bi-people"></i>
                     </div>
-                    <h5 class="fw-bold">3. Collecte & Distribution</h5>
+                    <h5 class="fw-bold">3. Collecte &amp; Distribution</h5>
                     <p class="text-muted small">
                         Collecte organisée au magasin puis redistribution immédiate aux bénéficiaires recensés et enregistrés sur la plateforme.
                     </p>
@@ -142,7 +142,7 @@
                         </div>
                         <div class="p-3 d-flex flex-column flex-grow-1">
                             <div class="d-flex justify-content-between align-items-start mb-2">
-                                <span class="badge bg-light text-dark border">{{ product.category_name }}</span>
+                                {% if product.category_name %}<span class="badge bg-light text-dark border">{{ product.category_name }}</span>{% endif %}
                                 {% if product.kind == 'donation' %}
                                     <span class="badge-status badge-donation"><i class="bi bi-gift-fill"></i> Don gratuit</span>
                                 {% elif product.kind == 'unsold' %}
@@ -161,7 +161,7 @@
                                     <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i>{{ product.merchant_city }}</div>
                                 </div>
                                 <div class="text-end">
-                                    <span class="badge bg-success-subtle text-success fw-bold">Stock : {{ product.stock }} {{ product.unit }}</span>
+                                    <span class="badge rounded-pill fw-bold" style="background: var(--green-light); color: var(--green); border: 1px solid var(--green-border);">Stock : {{ product.stock }} {{ product.unit }}</span>
                                 </div>
                             </div>
                         </div>
@@ -169,7 +169,7 @@
                 </div>
             {% empty %}
                 <div class="col-12 text-center py-5">
-                    <p class="text-muted">Des dizaines d'offres sont en cours de modération. Revenez très bientôt !</p>
+                    <p class="text-muted">Des dizaines d'offres sont publiées chaque semaine. Revenez très bientôt !</p>
                 </div>
             {% endfor %}
         </div>
@@ -177,12 +177,12 @@
 </section>
 
 <!-- Call to Action -->
-<section class="py-5 bg-primary text-white text-center">
+<section class="py-5 text-white text-center" style="background: linear-gradient(145deg, #312E81 0%, #4F46E5 50%, #7C3AED 100%);">
     <div class="container-fluid px-lg-5">
         <h2 class="fw-bold mb-3">Prêt à agir pour la solidarité et l'anti-gaspillage ?</h2>
-        <p class="lead mb-4 text-white-50">Inscrivez votre structure en quelques clics et participez activement à l'économie solidaire tunisienne.</p>
+        <p class="lead mb-4" style="color:rgba(255,255,255,0.85);">Inscrivez votre structure en quelques clics et participez activement à l'économie solidaire tunisienne.</p>
         <div class="d-flex justify-content-center gap-3 flex-wrap">
-            <a href="{% url 'portal-register-association' %}" class="btn btn-light btn-lg text-primary fw-bold px-4">
+            <a href="{% url 'portal-register-association' %}" class="btn btn-light btn-lg fw-bold px-4" style="color: var(--primary);">
                 Espace Association
             </a>
             <a href="{% url 'portal-register-merchant' %}" class="btn btn-outline-light btn-lg fw-bold px-4">

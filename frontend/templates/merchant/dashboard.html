@@ -9,15 +9,15 @@
     <div class="dashboard-body">
         <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
             <div>
-                <h3 class="fw-bold mb-1">Espace Commerçant Solidaire</h3>
-                <p class="text-muted small mb-0">Gérez vos dons d'invendus, offres solidaires, et validez les collectes des associations.</p>
+                <h3 class="fw-bold mb-1" style="font-family: var(--font-heading); letter-spacing: -0.02em;">Espace Commerçant & Partenaire</h3>
+                <p class="text-muted small mb-0">Publiez vos dons et invendus, gérez vos formules solidaires et validez les collectes.</p>
             </div>
             <div class="d-flex gap-2">
-                <a href="{% url 'merchant-product-create' %}" class="btn btn-primary btn-sm">
+                <a href="{% url 'merchant-product-create' %}" class="btn btn-luxury-gold btn-sm">
                     <i class="bi bi-plus-lg me-1"></i> Publier un don / produit
                 </a>
-                <a href="{% url 'merchant-plan-create' %}" class="btn btn-outline-success btn-sm">
-                    <i class="bi bi-stars me-1"></i> Créer formule solidaire
+                <a href="{% url 'merchant-plan-create' %}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-stars me-1 text-warning"></i> Créer formule solidaire
                 </a>
             </div>
         </div>
@@ -33,7 +33,7 @@
                         </div>
                         <div class="stat-icon green"><i class="bi bi-box-seam"></i></div>
                     </div>
-                    <div class="small text-muted mt-2">En modération : {{ stats.pending_products|default:"0" }}</div>
+                    <div class="small text-muted mt-2">Total créés : {{ stats.products|default:"0" }}</div>
                 </div>
             </div>
 

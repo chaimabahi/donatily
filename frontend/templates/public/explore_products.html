@@ -6,12 +6,12 @@
 <div class="container-fluid px-lg-5 py-4">
     <!-- Header -->
     <div class="mb-4">
-        <h2 class="fw-bold mb-1"><i class="bi bi-grid text-success me-2"></i>Catalogue des Dons & Offres Solidaires</h2>
-        <p class="text-muted small">Parcourez les dons gratuits, invendus et promotions solidaires disponibles en Tunisie.</p>
+        <h2 class="fw-bold mb-1" style="font-family: var(--font-heading);"><i class="bi bi-grid-3x3-gap-fill" style="color:var(--primary) me-2"></i>Catalogue des Dons & Offres Solidaires</h2>
+        <p class="text-muted small">Parcourez les denrées et lots solidaires mis à disposition par les commerces responsables en Tunisie.</p>
     </div>
 
     <!-- Filters Bar -->
-    <div class="card border-0 shadow-sm p-3 mb-4 rounded-3">
+    <div class="card p-3 mb-4 rounded-4 shadow-sm">
         <form method="get" class="row g-2 align-items-center">
             <div class="col-md-3">
                 <input type="text" name="q" class="form-control" placeholder="Rechercher un produit, pain, légume..." value="{{ search_query }}">
@@ -56,7 +56,7 @@
                     </div>
                     <div class="p-3 d-flex flex-column flex-grow-1">
                         <div class="d-flex justify-content-between align-items-start mb-2">
-                            <span class="badge bg-light text-dark border">{{ product.category_name }}</span>
+                            {% if product.category_name %}<span class="badge bg-light text-dark border">{{ product.category_name }}</span>{% endif %}
                             {% if product.kind == 'donation' %}
                                 <span class="badge-status badge-donation"><i class="bi bi-gift-fill"></i> Don gratuit</span>
                             {% elif product.kind == 'unsold' %}
@@ -77,8 +77,8 @@
                                 <span class="fw-bold text-dark">{{ product.stock }} {{ product.unit }}</span>
                             </div>
                             <div class="d-flex justify-content-between mt-1">
-                                <span class="text-muted">Coût crédit :</span>
-                                <span class="fw-bold text-success">{{ product.credit_cost }} crédits</span>
+                                <span class="text-muted">Accès solidaire :</span>
+                                <span class="badge bg-success-subtle text-success">Don direct</span>
                             </div>
                         </div>
 

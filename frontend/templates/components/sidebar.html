@@ -1,15 +1,17 @@
 <div class="dashboard-sidebar d-none d-lg-flex">
-    <div class="mb-3 px-2">
-        <span class="badge bg-light text-dark border w-100 py-2 text-uppercase fw-bold letter-spacing">
-            {% if user_role == 'association' %}
-                <i class="bi bi-heart-fill text-danger me-1"></i> Espace Association
-            {% elif user_role == 'merchant' %}
-                <i class="bi bi-shop text-success me-1"></i> Espace Commerçant
-            {% elif user_role == 'admin' %}
-                <i class="bi bi-shield-fill-check text-primary me-1"></i> Administration
-            {% endif %}
-        </span>
-    </div>
+    {% if user_role == 'association' %}
+        <div class="sidebar-role-pill sidebar-role-assoc">
+            <i class="bi bi-heart-fill me-1"></i> Espace Association
+        </div>
+    {% elif user_role == 'merchant' %}
+        <div class="sidebar-role-pill sidebar-role-merch">
+            <i class="bi bi-shop me-1"></i> Espace Commerçant
+        </div>
+    {% elif user_role == 'admin' %}
+        <div class="sidebar-role-pill sidebar-role-admin">
+            <i class="bi bi-shield-fill-check me-1"></i> Administration
+        </div>
+    {% endif %}
 
     <nav class="nav flex-column flex-grow-1">
         {% if user_role == 'association' %}
@@ -30,9 +32,6 @@
             </a>
             <a class="nav-link {% if request.resolver_match.url_name == 'association-subscriptions' %}active{% endif %}" href="{% url 'association-subscriptions' %}">
                 <i class="bi bi-award"></i> Mes abonnements
-            </a>
-            <a class="nav-link {% if request.resolver_match.url_name == 'association-credits' %}active{% endif %}" href="{% url 'association-credits' %}">
-                <i class="bi bi-coin"></i> Solde de crédits
             </a>
             <a class="nav-link {% if 'beneficiaries' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'association-beneficiaries' %}">
                 <i class="bi bi-people"></i> Bénéficiaires & besoins
@@ -72,10 +71,10 @@
                 <i class="bi bi-speedometer2"></i> Vue globale plateforme
             </a>
             <a class="nav-link {% if request.resolver_match.url_name == 'admin-users' %}active{% endif %}" href="{% url 'admin-users' %}">
-                <i class="bi bi-people-fill"></i> Utilisateurs & Validation
+                <i class="bi bi-people-fill"></i> Gestion des Utilisateurs
             </a>
             <a class="nav-link {% if request.resolver_match.url_name == 'admin-products' %}active{% endif %}" href="{% url 'admin-products' %}">
-                <i class="bi bi-patch-check"></i> Modération des offres
+                <i class="bi bi-box-seam"></i> Catalogue des offres
             </a>
             <a class="nav-link {% if request.resolver_match.url_name == 'admin-categories' %}active{% endif %}" href="{% url 'admin-categories' %}">
                 <i class="bi bi-tags"></i> Gestion catégories
@@ -87,7 +86,7 @@
                 <i class="bi bi-heart-pulse"></i> Distributions & Impact
             </a>
             <a class="nav-link {% if request.resolver_match.url_name == 'admin-subscriptions' %}active{% endif %}" href="{% url 'admin-subscriptions' %}">
-                <i class="bi bi-credit-card-2-front"></i> Abonnements & Crédits
+                <i class="bi bi-award"></i> Abonnements Solidaires
             </a>
             <a class="nav-link {% if request.resolver_match.url_name == 'admin-activity' %}active{% endif %}" href="{% url 'admin-activity' %}">
                 <i class="bi bi-journal-text"></i> Journal d'activité

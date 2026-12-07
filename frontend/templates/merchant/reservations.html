@@ -9,14 +9,14 @@
     <div class="dashboard-body">
         <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
             <div>
-                <h3 class="fw-bold mb-1"><i class="bi bi-inbox text-warning me-2"></i>Réservations Reçues des Associations</h3>
+                <h3 class="fw-bold mb-1"><i class="bi bi-inbox" style="color:var(--primary); me-2"></i>Réservations Reçues des Associations</h3>
                 <p class="text-muted small mb-0">Validez les demandes pour planifier la préparation des lots et la collecte.</p>
             </div>
         </div>
 
         <!-- Filter tabs -->
         <div class="d-flex gap-2 mb-4 overflow-auto pb-2">
-            <a href="{% url 'merchant-reservations' %}" class="btn btn-sm {% if not selected_status %}btn-dark{% else %}btn-outline-secondary{% endif %}">Toutes</a>
+            <a href="{% url 'merchant-reservations' %}" class="btn btn-sm {% if not selected_status %}btn-primary{% else %}btn-outline-secondary{% endif %}">Toutes</a>
             <a href="{% url 'merchant-reservations' %}?status=pending" class="btn btn-sm {% if selected_status == 'pending' %}btn-warning text-dark{% else %}btn-outline-secondary{% endif %}">En attente</a>
             <a href="{% url 'merchant-reservations' %}?status=accepted" class="btn btn-sm {% if selected_status == 'accepted' %}btn-success{% else %}btn-outline-secondary{% endif %}">Acceptées</a>
             <a href="{% url 'merchant-reservations' %}?status=collected" class="btn btn-sm {% if selected_status == 'collected' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Collectées</a>
@@ -83,6 +83,66 @@
                                                     <input type="text" name="reason" class="form-control form-control-sm mb-1" placeholder="Motif du refus..." required>
                                                     <button type="submit" class="btn btn-danger btn-sm w-100">Confirmer</button>
                                                 </form>
+                                            </div>
+                                        </div>
+                                    {% elif res.status == 'accepted' or res.status == 'collected' %}
+                                        <button type="button" class="btn btn-luxury-gold btn-sm py-1 px-2 w-100 fw-bold" data-bs-toggle="modal" data-bs-target="#chatModal{{ res.id }}">
+                                            <i class="bi bi-chat-dots-fill me-1"></i> Messagerie
+                                            {% if res.messages|length > 0 %}
+                                                <span class="badge bg-primary text-white rounded-pill ms-1">{{ res.messages|length }}</span>
+                                            {% endif %}
+                                        </button>
+
+                                        <!-- Modal Messagerie pour le commerçant -->
+                                        <div class="modal fade" id="chatModal{{ res.id }}" tabindex="-1" aria-labelledby="chatModalLabel{{ res.id }}" aria-hidden="true">
+                                            <div class="modal-dialog modal-dialog-centered modal-lg">
+                                                <div class="modal-content border-0 shadow rounded-4 overflow-hidden">
+                                                    <div class="modal-header bg-light border-bottom">
+                                                        <div>
+                                                            <h5 class="modal-title fw-bold mb-0" id="chatModalLabel{{ res.id }}">
+                                                                <i class="bi bi-chat-left-text text-primary me-2"></i>Messagerie — Réservation #{{ res.id }}
+                                                            </h5>
+                                                            <div class="small text-muted">
+                                                                Avec l'association <span class="fw-semibold text-dark">{{ res.association_name }}</span> ({{ res.association_city }} — Tél: {{ res.association_phone|default:"Non renseigné" }})
+                                                            </div>
+                                                        </div>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                                                    </div>
+                                                    <div class="modal-body p-4 bg-light">
+                                                        <!-- Stream messages -->
+                                                        <div class="chat-stream-box mb-3">
+                                                            {% if res.messages %}
+                                                                {% for msg in res.messages %}
+                                                                    <div class="d-flex flex-column {% if msg.sender_role == 'merchant' %}align-items-end{% else %}align-items-start{% endif %}">
+                                                                        <div class="small text-muted mb-1 px-1" style="font-size: 0.78rem;">
+                                                                            <strong class="text-dark">{{ msg.sender_name }}</strong> <span class="badge bg-secondary-subtle text-secondary py-0 px-1">{{ msg.sender_role|capfirst }}</span> • <span>{{ msg.created_at|slice:":16"|cut:"T" }}</span>
+                                                                        </div>
+                                                                        <div class="chat-bubble {% if msg.sender_role == 'merchant' %}chat-bubble-mine{% else %}chat-bubble-theirs{% endif %}">
+                                                                            {{ msg.content|linebreaksbr }}
+                                                                        </div>
+                                                                    </div>
+                                                                {% endfor %}
+                                                            {% else %}
+                                                                <div class="text-center py-4 text-muted">
+                                                                    <i class="bi bi-chat-quote fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                                                                    <p class="mb-0 fw-semibold">Aucun message échangé pour l'instant.</p>
+                                                                    <small>Communiquez directement avec l'association pour préciser les modalités de retrait.</small>
+                                                                </div>
+                                                            {% endif %}
+                                                        </div>
+
+                                                        <!-- Send form -->
+                                                        <form method="post" action="{% url 'merchant-reservation-message' res.id %}">
+                                                            {% csrf_token %}
+                                                            <div class="input-group shadow-sm rounded-4 overflow-hidden border">
+                                                                <input type="text" name="content" class="form-control border-0 py-2 px-3" placeholder="Écrivez votre message à l'association..." required autocomplete="off">
+                                                                <button class="btn btn-primary px-4 fw-semibold" type="submit">
+                                                                    <i class="bi bi-send-fill me-1"></i> Envoyer
+                                                                </button>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     {% else %}
