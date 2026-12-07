@@ -94,9 +94,18 @@
                                     <div class="small fw-semibold">{{ product.merchant_name }}</div>
                                     <div class="small text-muted">{{ product.merchant_city }}</div>
                                 </div>
-                                <a href="{% url 'association-product-detail' product.id %}" class="btn btn-sm btn-success">
-                                    <i class="bi bi-check2 me-1"></i> Réserver
-                                </a>
+                                {% if product.already_reserved %}
+                                    <button type="button"
+                                            class="btn btn-sm btn-secondary"
+                                            disabled
+                                            style="cursor: not-allowed; background-color: #9CA3AF; border-color: #9CA3AF; color: #FFFFFF; opacity: 0.85;">
+                                        <i class="bi bi-check2-all me-1"></i> Déjà réservé
+                                    </button>
+                                {% else %}
+                                    <a href="{% url 'association-product-detail' product.id %}" class="btn btn-sm btn-success">
+                                        <i class="bi bi-check2 me-1"></i> Réserver
+                                    </a>
+                                {% endif %}
                             </div>
                         </div>
                     </div>

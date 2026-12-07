@@ -17,14 +17,18 @@ def landing_view(request):
     _, merchants_data = client.get("/api/merchants/", params={"page_size": 4})
     merchants = merchants_data.get("results", []) if isinstance(merchants_data, dict) else []
 
+    _, public_stats = client.get("/api/stats/public/")
+    if not isinstance(public_stats, dict):
+        public_stats = {}
+
     context = {
         "categories": categories,
         "featured_products": products,
         "partner_merchants": merchants,
-        "total_associations_count": 48,
-        "total_merchants_count": 86,
-        "total_saved_meals": 14250,
-        "total_kg_co2": 8900,
+        "total_associations_count": public_stats.get("associations", 0),
+        "total_merchants_count": public_stats.get("merchants", 0),
+        "total_products_count": public_stats.get("products", 0),
+        "total_distributions_count": public_stats.get("distributions", 0),
     }
     return render(request, "public/index.html", context)
 

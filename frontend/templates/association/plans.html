@@ -17,6 +17,20 @@
             </a>
         </div>
 
+        {% if has_active_subscription %}
+            <div class="alert alert-info mb-4">
+                <i class="bi bi-info-circle-fill"></i>
+                <div>
+                    <strong>Vous avez déjà un abonnement</strong>
+                    {% if active_subscription %}
+                        (« {{ active_subscription.plan_name }} » chez {{ active_subscription.merchant_name }} — statut :
+                        {% if active_subscription.status == 'active' %}Actif{% else %}En attente{% endif %}).
+                    {% endif %}
+                    <a href="{% url 'association-subscriptions' %}" class="fw-semibold ms-1 text-decoration-underline">Voir mes abonnements</a>
+                </div>
+            </div>
+        {% endif %}
+
         <div class="row g-4">
             {% for plan in plans %}
                 <div class="col-lg-4 col-md-6">
@@ -42,12 +56,21 @@
                             </div>
                         </div>
 
-                        <form method="post" action="{% url 'association-plan-subscribe' plan.id %}">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" data-confirm="Confirmez-vous la demande de souscription à la formule « {{ plan.name }} » ?">
-                                <i class="bi bi-send me-1"></i> Souscrire à cette formule
+                        {% if has_active_subscription %}
+                            <button type="button"
+                                    class="btn btn-secondary w-100 py-2 fw-semibold"
+                                    disabled
+                                    style="cursor: not-allowed; background-color: #9CA3AF; border-color: #9CA3AF; color: #FFFFFF; opacity: 0.85;">
+                                <i class="bi bi-lock-fill me-1"></i> Vous avez déjà un abonnement
                             </button>
-                        </form>
+                        {% else %}
+                            <form method="post" action="{% url 'association-plan-subscribe' plan.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" data-confirm="Confirmez-vous la demande de souscription à la formule « {{ plan.name }} » ?">
+                                    <i class="bi bi-send me-1"></i> Souscrire à cette formule
+                                </button>
+                            </form>
+                        {% endif %}
                     </div>
                 </div>
             {% empty %}

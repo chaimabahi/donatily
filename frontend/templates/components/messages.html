@@ -1,3 +1,57 @@
+{% if is_partner_pending %}
+<div class="container-fluid px-lg-4 pt-3">
+    <div class="pending-approval-banner shadow-sm" role="alert">
+        <div class="d-flex align-items-start gap-3">
+            <div class="pending-approval-icon">
+                <i class="bi bi-shield-lock-fill"></i>
+            </div>
+            <div class="flex-grow-1">
+                <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                    <h6 class="fw-bold mb-0" style="color: #78350F;">
+                        Compte en attente d'approbation par l'administrateur
+                    </h6>
+                    <span class="badge rounded-pill" style="background: #F59E0B; color: #FFFFFF; font-size: 0.7rem;">
+                        Mode lecture seule
+                    </span>
+                </div>
+                <p class="mb-0 small" style="color: #92400E;">
+                    Vous pouvez accéder à votre espace et le consulter, mais <strong>vous ne pouvez effectuer aucune action</strong> (publier un don, réserver, s'abonner, envoyer un message, ajouter ou modifier) tant que l'administrateur n'a pas approuvé votre compte.
+                </p>
+            </div>
+            <button type="button" onclick="window.location.reload()" class="btn btn-sm fw-semibold flex-shrink-0" style="background: #FFFBEB; border: 1px solid #F59E0B; color: #92400E;">
+                <i class="bi bi-arrow-clockwise me-1"></i> Vérifier le statut
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal displayed if pending user clicks any blocked action -->
+<div class="modal fade" id="pendingApprovalModal" tabindex="-1" aria-labelledby="pendingApprovalModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header border-bottom" style="background: #FFFBEB;">
+                <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="pendingApprovalModalLabel" style="color: #92400E;">
+                    <i class="bi bi-shield-lock-fill text-warning"></i> Action non autorisée
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <div class="mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center" style="width: 64px; height: 64px; background: #FEF3C7; color: #D97706; font-size: 1.8rem;">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-2">Votre compte attend la validation de l'administrateur</h5>
+                <p class="text-muted small mb-0">
+                    Vous ne pouvez effectuer aucune action (publication, réservation, abonnement, messagerie ou modification) tant que l'administrateur n'a pas approuvé votre compte.
+                </p>
+            </div>
+            <div class="modal-footer bg-light justify-content-center">
+                <button type="button" class="btn btn-primary px-4" data-bs-dismiss="modal">J'ai compris</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
 {% if messages %}
 <div class="container-fluid px-lg-4 pt-3">
     {% for message in messages %}

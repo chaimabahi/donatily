@@ -1,6 +1,6 @@
 # DONATILY — Plateforme Tunisienne de Solidarité & Économie Circulaire
 
-**Donatily** est une plateforme web moderne et éco-responsable connectant les associations caritatives, les clubs solidaires et les entreprises / commerçants partenaires en Tunisie pour lutter contre le gaspillage alimentaire et venir en aide aux familles vulnérables.
+**Donatilly** est une plateforme web moderne et éco-responsable connectant les associations caritatives, les clubs solidaires et les entreprises / commerçants partenaires en Tunisie pour lutter contre le gaspillage alimentaire et venir en aide aux familles vulnérables.
 
 ---
 
@@ -84,17 +84,15 @@ Les 14 modèles requis sont rigoureusement implémentés avec contraintes d'int�
 
 ---
 
-## 4. Comptes de Démonstration (Tunisie)
+## 4. Initialisation Administrateur (Base Vierge / AWS RDS)
 
-Après l'exécution de la commande de seed, les comptes suivants sont prêts à l'emploi :
+Aucune donnée de démonstration n'est injectée automatiquement. Après les migrations sur votre base PostgreSQL / Amazon RDS, créez uniquement le compte administrateur :
 
-| Rôle | Adresse e-mail | Mot de passe | Description |
-| :--- | :--- | :--- | :--- |
-| **Administrateur** | `admin@donatily.tn` | `AdminPass123!` | Super-administrateur plateforme |
-| **Association** | `croissant.rouge@tunisie.tn` | `AssocPass123!` | Croissant-Rouge Tunisien (Section Tunis) |
-| **Association** | `un_sourire_tous@gmail.com` | `AssocPass123!` | Un Sourire Pour Tous (Sfax) |
-| **Commerçant** | `contact@boulangerie-elyssa.tn` | `MerchantPass123!` | Boulangerie Artisanale Elyssa (Tunis) |
-| **Commerçant** | `maraicher.capbon@topnet.tn` | `MerchantPass123!` | Les Maraîchers du Cap Bon (Nabeul) |
+```bash
+python manage.py init_admin
+```
+
+Cela crée uniquement l'administrateur (`admin@gmail.com` / `adminadmin` par défaut, ou via `ADMIN_EMAIL` et `ADMIN_PASSWORD` / `--email` et `--password`), en laissant toutes les autres tables vides.
 
 ---
 
@@ -118,11 +116,8 @@ pip install -r requirements.txt
 # Appliquer les migrations PostgreSQL
 python manage.py migrate
 
-# Peupler la base avec les données tunisiennes de test
-python manage.py seed_demo_data
-
-# Vérifier les endpoints et l'intégrité
-python verify_apis.py
+# Créer uniquement le compte administrateur (base vierge)
+python manage.py init_admin
 
 # Démarrer le serveur API Backend sur le port 8001
 python manage.py runserver 127.0.0.1:8001

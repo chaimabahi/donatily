@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.pagination import DefaultPagination
+from apps.accounts.permissions import IsApprovedPartner
 from apps.accounts.services import log_activity
 from apps.beneficiaries.models import Beneficiary
 
@@ -15,7 +16,7 @@ from .serializers import DistributionSerializer
 
 
 class DistributionListCreateView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsApprovedPartner]
 
     def get(self, request):
         user = request.user
@@ -83,7 +84,7 @@ class DistributionListCreateView(APIView):
 
 
 class DistributionDetailView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsApprovedPartner]
 
     def get_object(self, pk, user):
         distribution = get_object_or_404(

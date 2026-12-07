@@ -142,19 +142,22 @@
 {% endblock %}
 
 {% block extra_js %}
+{{ stats.monthly_reservations|json_script:"merchant-monthly-data" }}
 <script>
 document.addEventListener("DOMContentLoaded", function () {
     const ctx = document.getElementById("merchantReservationsChart");
+    const dataEl = document.getElementById("merchant-monthly-data");
+    const series = dataEl ? (JSON.parse(dataEl.textContent) || []) : [];
     if (ctx) {
         new Chart(ctx, {
             type: "line",
             data: {
-                labels: ["Juin", "Juil", "Août", "Sept", "Oct", "Nov"],
+                labels: series.map(item => item.label),
                 datasets: [{
                     label: "Réservations reçues",
-                    data: [8, 14, 11, 20, 18, 26],
-                    borderColor: "#0d8a5b",
-                    backgroundColor: "rgba(13, 138, 91, 0.1)",
+                    data: series.map(item => item.total),
+                    borderColor: "#6366F1",
+                    backgroundColor: "rgba(99, 102, 241, 0.12)",
                     fill: true,
                     tension: 0.3
                 }]
@@ -164,7 +167,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                    y: { beginAtZero: true, grid: { color: "#f1f5f9" } },
+                    y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#f1f5f9" } },
                     x: { grid: { display: false } }
                 }
             }

@@ -3,6 +3,7 @@ from decimal import Decimal
 from rest_framework import serializers
 
 from apps.accounts.services import absolute_media, validate_uploaded_image
+from apps.reservations.models import Reservation, ReservationItem
 
 from .models import Category, Product, ProductImage
 
@@ -34,6 +35,7 @@ class ProductSerializer(serializers.ModelSerializer):
     merchant_city = serializers.CharField(source="merchant.city", read_only=True)
     images = ProductImageSerializer(many=True, read_only=True)
     primary_image = serializers.SerializerMethodField()
+    already_reserved = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
@@ -57,6 +59,7 @@ class ProductSerializer(serializers.ModelSerializer):
             "expiry_date",
             "images",
             "primary_image",
+            "already_reserved",
             "created_at",
             "updated_at",
         ]
@@ -67,6 +70,27 @@ class ProductSerializer(serializers.ModelSerializer):
         if image is None:
             return None
         return absolute_media(self.context.get("request"), image.image)
+
+    def get_already_reserved(self, obj):
+        reserved_ids = self.context.get("reserved_product_ids")
+        if reserved_ids is not None:
+            return obj.id in reserved_ids
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        if not user or not user.is_authenticated or user.role != "association":
+            return False
+        association = getattr(user, "association_profile", None)
+        if association is None:
+            return False
+        return ReservationItem.objects.filter(
+            reservation__association=association,
+            product_id=obj.id,
+            reservation__status__in=[
+                Reservation.Status.PENDING,
+                Reservation.Status.ACCEPTED,
+                Reservation.Status.COLLECTED,
+            ],
+        ).exists()
 
     def validate(self, attrs):
         kind = attrs.get("kind", getattr(self.instance, "kind", None))

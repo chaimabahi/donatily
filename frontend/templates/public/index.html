@@ -6,62 +6,79 @@
 {% block content %}
 <!-- Hero Section -->
 <section class="hero-section text-center text-lg-start">
-    <div class="container-fluid px-lg-5">
+    <div class="container-fluid px-lg-5 position-relative" style="z-index: 1;">
         <div class="row align-items-center g-5">
             <div class="col-lg-7">
                 <div class="hero-badge">
-                    <i class="bi bi-shield-check"></i> Plateforme solidaire certifiée en Tunisie
+                    <i class="bi bi-stars"></i> Économie Circulaire &amp; Solidarité en Tunisie
                 </div>
-                <h1 class="display-4 fw-bold mb-3 text-white" style="letter-spacing:-0.03em;">
-                    Connectons la générosité des commerçants à l'impact des associations.
+                <h1 class="display-4 fw-bold mb-3 text-white" style="letter-spacing: -0.03em; line-height: 1.15;">
+                    Transformons les invendus en solidarité concrète.
                 </h1>
-                <p class="lead mb-4" style="color: rgba(255, 255, 255, 0.85); font-size: 1.15rem;">
-                    Donatily transforme les invendus, surplus et dons en opportunités vitales pour les clubs caritatifs et familles vulnérables à travers toute la Tunisie.
+                <p class="lead mb-4" style="color: rgba(255, 255, 255, 0.86); font-size: 1.12rem; max-width: 600px;">
+                    Donatily connecte les commerçants engagés et les associations caritatives en Tunisie pour publier des dons, organiser les collectes et venir en aide aux familles vulnérables.
                 </p>
                 <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
-                    <a href="{% url 'portal-explore-products' %}" class="btn btn-light btn-lg px-4 fw-bold" style="color: var(--primary);">
-                        <i class="bi bi-search me-2"></i> Parcourir les dons disponibles
+                    <a href="{% url 'portal-explore-products' %}" class="btn btn-light btn-lg px-4 fw-bold shadow-sm" style="color: var(--primary-dark);">
+                        <i class="bi bi-grid me-2"></i> Découvrir les dons
+                    </a>
+                    <a href="{% url 'portal-register-association' %}" class="btn btn-outline-light btn-lg px-4 fw-semibold">
+                        <i class="bi bi-heart me-2"></i> Espace Association
                     </a>
                     <a href="{% url 'portal-register-merchant' %}" class="btn btn-outline-light btn-lg px-4 fw-semibold">
-                        <i class="bi bi-shop me-2"></i> Rejoindre comme commerçant
+                        <i class="bi bi-shop me-2"></i> Espace Commerçant
                     </a>
+                </div>
+
+                <div class="hero-trust-strip justify-content-center justify-content-lg-start">
+                    <span><i class="bi bi-check-circle-fill me-1"></i> Dons directs sans frais</span>
+                    <span><i class="bi bi-chat-dots-fill me-1"></i> Messagerie intégrée</span>
+                    <span><i class="bi bi-shield-check me-1"></i> Partenaires validés</span>
                 </div>
             </div>
 
             <div class="col-lg-5">
-                <div class="card rounded-4 p-4" style="border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: var(--shadow-xl); background: #FFFFFF;">
-                    <h5 class="fw-bold mb-3 d-flex align-items-center gap-2" style="color:var(--gray-900);">
-                        <i class="bi bi-shield-check" style="color: var(--primary);"></i> Impact Solidaire Certifié
-                    </h5>
-                    <div class="row g-3">
-                        <div class="col-6">
-                            <div class="p-3 rounded-3 text-center" style="background: var(--gray-50); border: 1px solid var(--border);">
-                                <h3 class="fw-bold mb-1" style="color: var(--green);">{{ total_saved_meals|default:"14,250" }}</h3>
-                                <div class="small text-muted">Repas &amp; lots sauvés</div>
+                <div class="hero-showcase-card text-start">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="rounded-circle bg-white d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; color: var(--primary);">
+                                <i class="bi bi-box2-heart-fill"></i>
                             </div>
+                            <span class="fw-bold" style="font-family: var(--font-display); font-size: 1.05rem;">Comment Donatily fonctionne</span>
                         </div>
-                        <div class="col-6">
-                            <div class="p-3 rounded-3 text-center" style="background: var(--gray-50); border: 1px solid var(--border);">
-                                <h3 class="fw-bold mb-1" style="color: var(--primary);">{{ total_associations_count|default:"48" }}</h3>
-                                <div class="small text-muted">Associations actives</div>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="p-3 rounded-3 text-center" style="background: var(--gray-50); border: 1px solid var(--border);">
-                                <h3 class="fw-bold mb-1" style="color: var(--amber);">{{ total_merchants_count|default:"86" }}</h3>
-                                <div class="small text-muted">Commerces solidaires</div>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="p-3 rounded-3 text-center" style="background: var(--gray-50); border: 1px solid var(--border);">
-                                <h3 class="fw-bold mb-1" style="color: var(--red);">{{ total_kg_co2|default:"8,900" }} kg</h3>
-                                <div class="small text-muted">Émissions CO₂ évitées</div>
-                            </div>
-                        </div>
+                        <span class="badge rounded-pill" style="background: rgba(255,255,255,0.2); color: #fff;">3 étapes</span>
                     </div>
-                    <div class="mt-4 p-3 rounded-3" style="background-color: var(--primary-light); border-left: 4px solid var(--primary);">
-                        <div class="small fw-bold" style="color: var(--primary);"><i class="bi bi-geo-alt-fill me-1"></i> Présent dans les gouvernorats :</div>
-                        <div class="small text-muted">Grand Tunis, Sfax, Sousse, Monastir, Nabeul, Bizerte.</div>
+
+                    <div class="d-flex flex-column gap-3">
+                        <div class="hero-step-row">
+                            <div class="hero-step-icon"><i class="bi bi-shop"></i></div>
+                            <div>
+                                <div class="fw-bold small mb-1">1. Publication par les commerçants</div>
+                                <div style="font-size: 0.8rem; color: rgba(255,255,255,0.8);">
+                                    Boulangeries, épiceries et producteurs partagent leurs dons et invendus en quelques clics.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="hero-step-row">
+                            <div class="hero-step-icon"><i class="bi bi-bag-check-fill"></i></div>
+                            <div>
+                                <div class="fw-bold small mb-1">2. Réservation par les associations</div>
+                                <div style="font-size: 0.8rem; color: rgba(255,255,255,0.8);">
+                                    Les associations réservent directement les lots disponibles selon les besoins de leurs bénéficiaires.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="hero-step-row">
+                            <div class="hero-step-icon"><i class="bi bi-chat-dots-fill"></i></div>
+                            <div>
+                                <div class="fw-bold small mb-1">3. Collecte &amp; messagerie directe</div>
+                                <div style="font-size: 0.8rem; color: rgba(255,255,255,0.8);">
+                                    Validation instantanée, messagerie partenaire ouverte et suivi transparent des distributions.
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -169,7 +186,7 @@
                 </div>
             {% empty %}
                 <div class="col-12 text-center py-5">
-                    <p class="text-muted">Des dizaines d'offres sont publiées chaque semaine. Revenez très bientôt !</p>
+                    <p class="text-muted">Aucune offre disponible pour le moment. Revenez très bientôt !</p>
                 </div>
             {% endfor %}
         </div>

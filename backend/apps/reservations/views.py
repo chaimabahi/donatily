@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.pagination import DefaultPagination
-from apps.accounts.permissions import IsAdmin, IsAssociation, IsMerchant
+from apps.accounts.permissions import IsAdmin, IsApprovedPartner, IsAssociation, IsMerchant
 
 from .models import Collection, Reservation, ReservationMessage
 from .serializers import (
@@ -29,7 +29,7 @@ from .services import (
 
 
 class ReservationListCreateView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsApprovedPartner]
 
     def get(self, request):
         user = request.user
@@ -83,7 +83,7 @@ class ReservationListCreateView(APIView):
 
 
 class ReservationDetailView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsApprovedPartner]
 
     def get(self, request, pk):
         reservation = get_object_or_404(
@@ -102,7 +102,7 @@ class ReservationDetailView(APIView):
 
 
 class ReservationActionView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsApprovedPartner]
 
     def post(self, request, pk):
         serializer = ReservationActionSerializer(data=request.data)
@@ -124,7 +124,7 @@ class ReservationActionView(APIView):
 
 
 class ReservationMessagesView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsApprovedPartner]
 
     def get(self, request, pk):
         reservation = get_object_or_404(
@@ -151,7 +151,7 @@ class ReservationMessagesView(APIView):
 
 
 class CollectionListView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsApprovedPartner]
 
     def get(self, request):
         user = request.user
@@ -178,7 +178,7 @@ class CollectionListView(APIView):
 
 
 class CollectionDetailView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsApprovedPartner]
 
     def get(self, request, pk):
         collection = get_object_or_404(
@@ -198,7 +198,7 @@ class CollectionDetailView(APIView):
 
 
 class CollectionActionView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsApprovedPartner]
 
     def post(self, request, pk):
         serializer = CollectionActionSerializer(data=request.data)

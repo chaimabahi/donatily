@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.shortcuts import redirect, render
 from apps.portal.api_client import APIClient, format_api_errors
+from apps.portal.views.messaging import render_messagerie
 
 
 def dashboard_view(request):
@@ -146,6 +147,11 @@ def reservation_message_send_view(request, pk):
     return redirect("association-reservations")
 
 
+def messages_view(request):
+    """Dedicated messagerie inbox for association <-> merchant communication."""
+    return render_messagerie(request, "association")
+
+
 def collections_view(request):
     """Track scheduled and completed collections."""
     client = APIClient(request)
@@ -177,7 +183,23 @@ def plans_view(request):
     _, data = client.get("/api/plans/", params=params)
     plans = data.get("results", []) if isinstance(data, dict) else []
 
-    return render(request, "association/plans.html", {"plans": plans, "search_query": q or ""})
+    _, sub_data = client.get("/api/subscriptions/")
+    subscriptions = sub_data.get("results", []) if isinstance(sub_data, dict) else []
+    active_subscription = next(
+        (sub for sub in subscriptions if sub.get("status") in ("pending", "active")),
+        None,
+    )
+
+    return render(
+        request,
+        "association/plans.html",
+        {
+            "plans": plans,
+            "search_query": q or "",
+            "has_active_subscription": active_subscription is not None,
+            "active_subscription": active_subscription,
+        },
+    )
 
 
 def subscribe_action_view(request, plan_id):

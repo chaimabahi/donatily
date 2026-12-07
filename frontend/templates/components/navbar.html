@@ -41,13 +41,13 @@
                         </a>
                     {% endif %}
 
-                    <a href="{% url 'portal-notifications' %}" class="nav-notif-btn">
+                    <a href="{% url 'portal-notifications' %}" class="nav-notif-btn" title="Notifications">
                         <i class="bi bi-bell"></i>
-                        {% if unread_notifications > 0 %}
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:0.6rem;">
-                                {{ unread_notifications }}
-                            </span>
-                        {% endif %}
+                        <span id="nav-notif-badge"
+                              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger {% if not unread_notifications or unread_notifications <= 0 %}d-none{% endif %}"
+                              style="font-size:0.65rem;">
+                            {{ unread_notifications|default:0 }}
+                        </span>
                     </a>
 
                     <div class="dropdown">

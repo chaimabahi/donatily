@@ -52,6 +52,17 @@ def create_reservation(*, association, items, pickup_date, notes, actor):
             raise ValidationError({"items": "Un des produits est introuvable."}) from exc
         if product.status != Product.Status.APPROVED:
             raise ValidationError({"items": f"{product.name} n'est pas disponible."})
+        already_reserved = ReservationItem.objects.filter(
+            reservation__association=association,
+            product=product,
+            reservation__status__in=[
+                Reservation.Status.PENDING,
+                Reservation.Status.ACCEPTED,
+                Reservation.Status.COLLECTED,
+            ],
+        ).exists()
+        if already_reserved:
+            raise ValidationError({"items": f"Vous avez déjà réservé « {product.name} » (déjà réservé)."})
         if merchant is None:
             merchant = product.merchant
         elif product.merchant_id != merchant.id:
@@ -250,16 +261,17 @@ def post_reservation_message(*, reservation_id, actor, content):
     if actor.id == reservation.association.user_id:
         recipient = reservation.merchant.user
         sender_label = reservation.association.name
-        link = f"/merchant/reservations/"
+        link = f"/merchant/messages/?res={reservation.pk}"
     else:
         recipient = reservation.association.user
         sender_label = reservation.merchant.business_name
-        link = f"/association/reservations/"
+        link = f"/association/messages/?res={reservation.pk}"
 
+    preview = content_clean if len(content_clean) <= 80 else f"{content_clean[:80]}..."
     notify(
         recipient,
         f"Nouveau message de {sender_label}",
-        f"{content_clean[:80]}...",
+        preview,
         link,
     )
     return msg

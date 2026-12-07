@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.pagination import DefaultPagination
-from apps.accounts.permissions import IsAssociation
+from apps.accounts.permissions import IsApprovedPartner, IsAssociation
 from apps.accounts.services import log_activity
 
 from .models import Beneficiary
@@ -15,7 +15,7 @@ from .serializers import BeneficiarySerializer
 
 
 class BeneficiaryListCreateView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsApprovedPartner]
 
     def get(self, request):
         user = request.user
@@ -76,7 +76,7 @@ class BeneficiaryListCreateView(APIView):
 
 
 class BeneficiaryDetailView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsApprovedPartner]
 
     def get_object(self, pk, user):
         beneficiary = get_object_or_404(Beneficiary.objects.select_related("association"), pk=pk)

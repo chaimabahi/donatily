@@ -80,8 +80,19 @@ class DonatilyTokenObtainPairSerializer(TokenObtainPairSerializer):
             email = attrs.get("email") or attrs.get("username") or ""
             user = User.objects.filter(email__iexact=email).first()
             if user and not user.is_active and user.check_password(attrs.get("password", "")):
+                profile = getattr(user, "association_profile", None) or getattr(user, "merchant_profile", None)
+                if profile and profile.status == "rejected":
+                    raise AuthenticationFailed("Votre compte a été refusé par l'administrateur.") from exc
                 raise AuthenticationFailed("Ce compte est suspendu.") from exc
             raise AuthenticationFailed("E-mail ou mot de passe incorrect.") from exc
+
+        if self.user.role in (User.Role.ASSOCIATION, User.Role.MERCHANT):
+            profile = getattr(self.user, "association_profile", None) or getattr(self.user, "merchant_profile", None)
+            if profile and profile.status == "rejected":
+                raise AuthenticationFailed("Votre compte a été refusé par l'administrateur.")
+            if (profile and profile.status == "suspended") or not self.user.is_active:
+                raise AuthenticationFailed("Ce compte est suspendu.")
+
         data["user"] = UserSerializer(self.user, context=self.context).data
         return data
 
@@ -122,8 +133,8 @@ class AssociationRegisterSerializer(serializers.Serializer):
             if key in validated_data
         }
         with transaction.atomic():
-            user = User.objects.create_user(password=password, role=User.Role.ASSOCIATION, is_verified=True, **validated_data)
-            Association.objects.create(user=user, status=Association.Status.APPROVED, **profile_fields)
+            user = User.objects.create_user(password=password, role=User.Role.ASSOCIATION, is_verified=False, **validated_data)
+            Association.objects.create(user=user, status=Association.Status.PENDING, **profile_fields)
         return user
 
 
@@ -161,8 +172,8 @@ class MerchantRegisterSerializer(serializers.Serializer):
         profile_keys = ["business_name", "description", "tax_id", "address", "city", "postal_code", "website", "opening_hours"]
         profile_fields = {key: validated_data.pop(key) for key in profile_keys if key in validated_data}
         with transaction.atomic():
-            user = User.objects.create_user(password=password, role=User.Role.MERCHANT, is_verified=True, **validated_data)
-            Merchant.objects.create(user=user, status=Merchant.Status.APPROVED, **profile_fields)
+            user = User.objects.create_user(password=password, role=User.Role.MERCHANT, is_verified=False, **validated_data)
+            Merchant.objects.create(user=user, status=Merchant.Status.PENDING, **profile_fields)
         return user
 
 

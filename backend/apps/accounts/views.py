@@ -12,7 +12,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from .models import ActivityLog, Notification, User
 from .pagination import DefaultPagination
-from .permissions import IsAdmin
+from .permissions import IsAdmin, is_partner_approved
 from .serializers import (
     AccountReviewSerializer,
     ActivityLogSerializer,
@@ -23,7 +23,7 @@ from .serializers import (
     PasswordChangeSerializer,
     UserSerializer,
 )
-from .services import log_activity, mark_read, review_account
+from .services import log_activity, mark_read, notify, review_account
 
 
 class LoginThrottle(AnonRateThrottle):
@@ -83,6 +83,13 @@ class RegisterAssociationView(APIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
         log_activity(user, "account.register", "user", user.pk, f"Inscription association {user.email}.")
+        for admin_user in User.objects.filter(role=User.Role.ADMIN, is_active=True):
+            notify(
+                admin_user,
+                "Nouvelle association à valider",
+                f"L'association « {user.display_name} » ({user.email}) attend votre approbation.",
+                "/admin-portal/users/?status=pending",
+            )
         return Response(token_payload(user, request), status=status.HTTP_201_CREATED)
 
 
@@ -95,6 +102,13 @@ class RegisterMerchantView(APIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
         log_activity(user, "account.register", "user", user.pk, f"Inscription commerçant {user.email}.")
+        for admin_user in User.objects.filter(role=User.Role.ADMIN, is_active=True):
+            notify(
+                admin_user,
+                "Nouveau commerçant à valider",
+                f"Le commerçant « {user.display_name} » ({user.email}) attend votre approbation.",
+                "/admin-portal/users/?status=pending",
+            )
         return Response(token_payload(user, request), status=status.HTTP_201_CREATED)
 
 
@@ -103,6 +117,9 @@ class MeView(APIView):
         return Response(UserSerializer(request.user, context={"request": request}).data)
 
     def patch(self, request):
+        if not is_partner_approved(request.user):
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied("Votre compte doit être approuvé par l'administrateur pour effectuer cette action.")
         serializer = UserSerializer(request.user, data=request.data, partial=True, context={"request": request})
         serializer.is_valid(raise_exception=True)
         serializer.save()

@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+
+{% block title %}Messagerie — Donatily{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    {% include 'components/sidebar.html' %}
+
+    <div class="dashboard-body">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <div>
+                <h3 class="fw-bold mb-1">
+                    <i class="bi bi-chat-dots-fill text-primary me-2"></i>Messagerie Partenaire
+                </h3>
+                <p class="text-muted small mb-0">
+                    {% if role == 'association' %}
+                        Communiquez directement avec les commerçants sur vos réservations acceptées.
+                    {% else %}
+                        Échangez directement avec les associations pour organiser les collectes.
+                    {% endif %}
+                </p>
+            </div>
+            {% if role == 'association' %}
+                <a href="{% url 'association-reservations' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-cart-check me-1"></i> Mes réservations
+                </a>
+            {% else %}
+                <a href="{% url 'merchant-reservations' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-inbox me-1"></i> Réservations reçues
+                </a>
+            {% endif %}
+        </div>
+
+        {% if conversations %}
+            <div class="messagerie-shell">
+                <div class="messagerie-grid">
+                    <!-- Left: Organized Conversations List -->
+                    <div class="messagerie-sidebar">
+                        <div class="messagerie-sidebar-head">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fw-bold text-dark" style="font-size: 0.95rem;">
+                                    Conversations
+                                </span>
+                                <span class="badge rounded-pill" style="background: var(--primary-light); color: var(--primary-dark); border: 1px solid var(--primary-border); font-size: 0.72rem;">
+                                    {{ conversations|length }}
+                                </span>
+                            </div>
+
+                            <div class="messagerie-search">
+                                <i class="bi bi-search"></i>
+                                <input type="text"
+                                       id="convSearchInput"
+                                       class="form-control form-control-sm"
+                                       placeholder="Rechercher partenaire, lot, #ID...">
+                            </div>
+
+                            <div class="messagerie-filter-tabs">
+                                <button type="button" class="messagerie-filter-btn active" data-filter="all">
+                                    Toutes ({{ conversations|length }})
+                                </button>
+                                <button type="button" class="messagerie-filter-btn" data-filter="accepted">
+                                    En cours ({{ accepted_count }})
+                                </button>
+                                <button type="button" class="messagerie-filter-btn" data-filter="collected">
+                                    Collectées ({{ collected_count }})
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="messagerie-thread-list" id="convThreadList">
+                            {% for conv in conversations %}
+                                <a href="?res={{ conv.id }}"
+                                   class="messagerie-thread-item {% if active_conv and active_conv.id == conv.id %}active{% endif %}"
+                                   data-status="{{ conv.status }}"
+                                   data-search="{{ conv.partner_name|lower }} #{{ conv.id }} {{ conv.items_summary|lower }}">
+                                    <div class="messagerie-avatar">
+                                        {{ conv.partner_name|first|upper }}
+                                    </div>
+
+                                    <div class="messagerie-thread-body">
+                                        <div class="messagerie-thread-top">
+                                            <span class="messagerie-thread-name">{{ conv.partner_name }}</span>
+                                            <span class="messagerie-thread-time">{{ conv.last_time }}</span>
+                                        </div>
+
+                                        <div class="messagerie-thread-snippet">
+                                            {{ conv.last_preview }}
+                                        </div>
+
+                                        <div class="messagerie-thread-meta">
+                                            <div class="messagerie-thread-tags">
+                                                <span class="messagerie-pill messagerie-pill-id">#{{ conv.id }}</span>
+                                                {% if conv.status == 'accepted' %}
+                                                    <span class="messagerie-pill bg-success-subtle text-success">Acceptée</span>
+                                                {% else %}
+                                                    <span class="messagerie-pill bg-primary-subtle text-primary">Collectée</span>
+                                                {% endif %}
+                                                {% if conv.items_summary %}
+                                                    <span class="messagerie-pill messagerie-pill-lot" title="{{ conv.items_summary }}">
+                                                        {{ conv.items_summary }}
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                            {% if conv.messages|length > 0 %}
+                                                <span class="badge bg-primary rounded-pill" style="font-size: 0.65rem; flex-shrink: 0;">{{ conv.messages|length }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </a>
+                            {% endfor %}
+                            <div id="convNoMatch" class="text-center text-muted small py-4 d-none">
+                                <i class="bi bi-chat-square text-muted d-block fs-4 mb-1 opacity-50"></i>
+                                Aucune conversation dans cette catégorie.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Active Chat Thread -->
+                    <div class="messagerie-main">
+                        {% if active_conv %}
+                            <!-- Thread Header -->
+                            <div class="messagerie-header">
+                                <div class="d-flex align-items-center gap-3 min-width-0">
+                                    <div class="messagerie-avatar" style="background: linear-gradient(135deg, var(--primary) 0%, var(--purple) 100%); color: #fff; border-color: transparent;">
+                                        {{ active_conv.partner_name|first|upper }}
+                                    </div>
+                                    <div style="min-width: 0;">
+                                        <div class="fw-bold text-dark text-truncate" style="font-size: 1rem;">
+                                            {{ active_conv.partner_name }}
+                                        </div>
+                                        <div class="small text-muted d-flex flex-wrap align-items-center gap-2">
+                                            <span>Réservation #{{ active_conv.id }}</span>
+                                            <span>•</span>
+                                            <span><i class="bi bi-calendar-event me-1"></i>Collecte le {{ active_conv.pickup_date }}</span>
+                                            {% if active_conv.partner_phone %}
+                                                <span>•</span>
+                                                <span><i class="bi bi-telephone me-1"></i>{{ active_conv.partner_phone }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% if active_conv.status == 'accepted' %}
+                                    <span class="badge-status badge-approved"><i class="bi bi-check-circle"></i> Acceptée</span>
+                                {% else %}
+                                    <span class="badge-status badge-completed"><i class="bi bi-bag-check"></i> Collectée</span>
+                                {% endif %}
+                            </div>
+
+                            <!-- Reserved Lots Bar -->
+                            <div class="messagerie-lots-bar">
+                                <span class="text-muted fw-semibold"><i class="bi bi-box-seam me-1"></i>Lots réservés :</span>
+                                {% for item in active_conv.items %}
+                                    <span class="badge bg-white text-dark border fw-medium">{{ item.product_name }} &times; {{ item.quantity }}</span>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Message Stream -->
+                            <div class="messagerie-messages">
+                                {% if active_conv.messages %}
+                                    {% for msg in active_conv.messages %}
+                                        <div class="d-flex flex-column {% if msg.sender_role == role %}align-items-end{% else %}align-items-start{% endif %}">
+                                            <div class="small text-muted mb-1 px-1" style="font-size: 0.73rem;">
+                                                <strong class="text-dark">
+                                                    {% if msg.sender_role == role %}Vous{% else %}{{ msg.sender_name }}{% endif %}
+                                                </strong>
+                                                <span>• {{ msg.display_time }}</span>
+                                            </div>
+                                            <div class="chat-bubble {% if msg.sender_role == role %}chat-bubble-mine{% else %}chat-bubble-theirs{% endif %}">
+                                                {{ msg.content|linebreaksbr }}
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="text-center my-auto py-5 text-muted">
+                                        <i class="bi bi-chat-quote fs-1 d-block mb-2 opacity-50"></i>
+                                        <p class="fw-semibold mb-1">Aucun message échangé pour cette réservation.</p>
+                                        <small>Envoyez votre premier message ci-dessous pour coordonner la collecte.</small>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Compose Bar -->
+                            <div class="messagerie-compose">
+                                <form method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="reservation_id" value="{{ active_conv.id }}">
+                                    <div class="input-group">
+                                        <input type="text"
+                                               name="content"
+                                               class="form-control py-2"
+                                               placeholder="Écrivez votre message..."
+                                               required
+                                               autocomplete="off"
+                                               autofocus>
+                                        <button type="submit" class="btn btn-primary px-4 fw-semibold">
+                                            <i class="bi bi-send-fill me-1"></i> Envoyer
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+                <i class="bi bi-chat-square-dots fs-1 text-muted d-block mb-3 opacity-50"></i>
+                <h5 class="fw-bold mb-2">Aucune conversation ouverte</h5>
+                <p class="text-muted small mb-3" style="max-width: 480px; margin: 0 auto;">
+                    La messagerie directe s'ouvre automatiquement dès qu'une réservation est acceptée par le commerçant.
+                    {% if pending_count > 0 %}
+                        Vous avez actuellement <strong>{{ pending_count }}</strong> réservation{{ pending_count|pluralize }} en attente.
+                    {% endif %}
+                </p>
+                {% if role == 'association' %}
+                    <div>
+                        <a href="{% url 'association-products' %}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-search me-1"></i> Parcourir les dons
+                        </a>
+                    </div>
+                {% else %}
+                    <div>
+                        <a href="{% url 'merchant-reservations' %}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-inbox me-1"></i> Voir les réservations reçues
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("convSearchInput");
+    const filterBtns = document.querySelectorAll(".messagerie-filter-btn");
+    const items = document.querySelectorAll(".messagerie-thread-item");
+    const noMatch = document.getElementById("convNoMatch");
+    let currentFilter = "all";
+
+    function applyFilters() {
+        const q = searchInput ? searchInput.value.trim().toLowerCase() : "";
+        let visible = 0;
+        items.forEach((el) => {
+            const hay = el.getAttribute("data-search") || "";
+            const st = el.getAttribute("data-status") || "";
+            const matchText = !q || hay.includes(q);
+            const matchStatus = currentFilter === "all" || st === currentFilter;
+            const show = matchText && matchStatus;
+            el.style.display = show ? "flex" : "none";
+            if (show) visible += 1;
+        });
+        if (noMatch) {
+            noMatch.classList.toggle("d-none", visible > 0);
+        }
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener("input", applyFilters);
+    }
+
+    filterBtns.forEach((btn) => {
+        btn.addEventListener("click", function () {
+            filterBtns.forEach((b) => b.classList.remove("active"));
+            this.classList.add("active");
+            currentFilter = this.getAttribute("data-filter") || "all";
+            applyFilters();
+        });
+    });
+});
+</script>
+{% endblock %}

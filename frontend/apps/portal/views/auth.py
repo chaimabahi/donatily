@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 
@@ -89,9 +90,9 @@ def register_association_view(request):
             request.session["refresh_token"] = data.get("refresh")
             request.session["user"] = data.get("user")
             request.session.modified = True
-            messages.success(
+            messages.warning(
                 request,
-                "Votre compte association a été créé avec succès ! Il sera activé par nos modérateurs sous 24h.",
+                "Votre compte association a été créé ! Il est en attente d'approbation par l'administrateur : vous pouvez consulter votre espace, mais aucune action n'est autorisée avant validation.",
             )
             return redirect("association-dashboard")
         else:
@@ -127,9 +128,9 @@ def register_merchant_view(request):
             request.session["refresh_token"] = data.get("refresh")
             request.session["user"] = data.get("user")
             request.session.modified = True
-            messages.success(
+            messages.warning(
                 request,
-                "Bienvenue parmi nos commerçants partenaires ! Votre compte a été créé et est en cours de validation.",
+                "Votre compte commerçant a été créé ! Il est en attente d'approbation par l'administrateur : vous pouvez consulter votre espace, mais aucune action n'est autorisée avant validation.",
             )
             return redirect("merchant-dashboard")
         else:
@@ -156,6 +157,8 @@ def notifications_view(request):
     if request.method == "POST":
         # Mark all as read
         client.post("/api/notifications/read-all/")
+        request.session["unread_notifications"] = 0
+        request.session.modified = True
         messages.success(request, "Toutes les notifications sont marquées comme lues.")
         return redirect("portal-notifications")
 
@@ -163,6 +166,36 @@ def notifications_view(request):
     notifications = data.get("results", []) if isinstance(data, dict) else []
 
     return render(request, "auth/notifications.html", {"notifications": notifications})
+
+
+def notification_open_view(request, pk):
+    """Mark a single notification as read and redirect to its target link."""
+    client = APIClient(request)
+    code, resp = client.post(f"/api/notifications/{pk}/read/")
+    next_url = request.GET.get("next", "")
+    if code == 200 and isinstance(resp, dict) and not next_url:
+        next_url = resp.get("link") or ""
+
+    # Refresh unread count in session
+    cnt_code, cnt_data = client.get("/api/notifications/unread-count/")
+    if cnt_code == 200 and isinstance(cnt_data, dict):
+        request.session["unread_notifications"] = int(cnt_data.get("unread", 0) or 0)
+        request.session.modified = True
+
+    if next_url and next_url.startswith("/") and not next_url.startswith("//"):
+        return redirect(next_url)
+    return redirect("portal-notifications")
+
+
+def notifications_unread_count_view(request):
+    """Lightweight JSON endpoint for polling live unread notifications count."""
+    if not request.session.get("user") or not request.session.get("access_token"):
+        return JsonResponse({"unread": 0})
+    client = APIClient(request)
+    code, data = client.get("/api/notifications/unread-count/")
+    unread = int(data.get("unread", 0) or 0) if (code == 200 and isinstance(data, dict)) else 0
+    request.session["unread_notifications"] = unread
+    return JsonResponse({"unread": unread})
 
 
 def profile_view(request):

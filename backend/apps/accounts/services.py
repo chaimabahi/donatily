@@ -51,8 +51,8 @@ def review_account(*, user_id, actor, action, reason=""):
         profile.rejection_reason = ""
         title, body = "Compte approuvé", "Votre compte Donatily est vérifié."
     elif action == "reject":
-        if not reason:
-            raise ValidationError({"reason": "Indiquez un motif de refus."})
+        reason = reason or "Compte refusé par l'administrateur."
+        user.is_active = False
         user.is_verified = False
         profile.status = "rejected"
         profile.rejection_reason = reason

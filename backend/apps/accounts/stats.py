@@ -3,6 +3,7 @@ from datetime import datetime
 from django.db.models import Count, Sum
 from django.db.models.functions import TruncMonth
 from django.utils import timezone
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -145,5 +146,21 @@ class AdminStatsView(APIView):
             "recent_activity": ActivityLogSerializer(
                 ActivityLog.objects.select_related("actor")[:8], many=True
             ).data,
+        }
+        return Response(payload)
+
+
+class PublicStatsView(APIView):
+    """Real platform counters derived directly from the database."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        payload = {
+            "associations": Association.objects.count(),
+            "merchants": Merchant.objects.count(),
+            "products": Product.objects.filter(status=Product.Status.APPROVED).count(),
+            "collections_completed": Collection.objects.filter(status=Collection.Status.COMPLETED).count(),
+            "distributions": Distribution.objects.count(),
         }
         return Response(payload)

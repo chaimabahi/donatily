@@ -8,7 +8,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.pagination import DefaultPagination
-from apps.accounts.permissions import IsAdmin, IsAssociation, IsMerchant
+from apps.accounts.permissions import IsAdmin, IsApprovedPartner, IsAssociation, IsMerchant
 from apps.accounts.services import log_activity
 from apps.associations.models import Association
 
@@ -81,7 +81,7 @@ class PlanDetailView(APIView):
     def get_permissions(self):
         if self.request.method == "GET":
             return [AllowAny()]
-        return [IsAuthenticated()]
+        return [IsAuthenticated(), IsApprovedPartner()]
 
     def get(self, request, pk):
         plan = get_object_or_404(SubscriptionPlan.objects.select_related("merchant"), pk=pk)
@@ -122,7 +122,7 @@ class PlanDetailView(APIView):
 
 
 class SubscriptionListCreateView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsApprovedPartner]
 
     def get(self, request):
         expire_due_subscriptions()
@@ -165,7 +165,7 @@ class SubscriptionListCreateView(APIView):
 
 
 class SubscriptionDetailView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsApprovedPartner]
 
     def get(self, request, pk):
         expire_due_subscriptions()
@@ -183,7 +183,7 @@ class SubscriptionDetailView(APIView):
 
 
 class SubscriptionActionView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsApprovedPartner]
 
     def post(self, request, pk):
         serializer = SubscriptionActionSerializer(data=request.data)

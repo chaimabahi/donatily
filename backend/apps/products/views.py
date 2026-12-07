@@ -8,8 +8,9 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.pagination import DefaultPagination
-from apps.accounts.permissions import IsAdmin, IsMerchant
+from apps.accounts.permissions import IsAdmin, IsApprovedPartner, IsMerchant
 from apps.accounts.services import log_activity, notify
+from apps.reservations.models import Reservation, ReservationItem
 
 from .models import Category, Product, ProductImage
 from .serializers import (
@@ -135,7 +136,24 @@ class ProductListCreateView(APIView):
 
         paginator = DefaultPagination()
         page = paginator.paginate_queryset(queryset, request, view=self)
-        serializer = ProductSerializer(page, many=True, context={"request": request})
+        reserved_ids = None
+        if user.is_authenticated and user.role == "association" and hasattr(user, "association_profile"):
+            reserved_ids = set(
+                ReservationItem.objects.filter(
+                    reservation__association=user.association_profile,
+                    product_id__in=[p.id for p in page],
+                    reservation__status__in=[
+                        Reservation.Status.PENDING,
+                        Reservation.Status.ACCEPTED,
+                        Reservation.Status.COLLECTED,
+                    ],
+                ).values_list("product_id", flat=True)
+            )
+        serializer = ProductSerializer(
+            page,
+            many=True,
+            context={"request": request, "reserved_product_ids": reserved_ids},
+        )
         return paginator.get_paginated_response(serializer.data)
 
     def post(self, request):
@@ -163,7 +181,7 @@ class ProductDetailView(APIView):
     def get_permissions(self):
         if self.request.method == "GET":
             return [AllowAny()]
-        return [IsAuthenticated()]
+        return [IsAuthenticated(), IsApprovedPartner()]
 
     def get_object(self, pk, user):
         product = get_object_or_404(
@@ -236,7 +254,7 @@ class ProductImageUploadView(APIView):
 
 
 class ProductImageDeleteView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsApprovedPartner]
 
     def delete(self, request, pk):
         img = get_object_or_404(ProductImage.objects.select_related("product"), pk=pk)

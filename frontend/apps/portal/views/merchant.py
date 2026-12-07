@@ -2,6 +2,7 @@ from decimal import Decimal
 from django.contrib import messages
 from django.shortcuts import redirect, render
 from apps.portal.api_client import APIClient, format_api_errors
+from apps.portal.views.messaging import render_messagerie
 
 
 def dashboard_view(request):
@@ -331,6 +332,11 @@ def reservation_message_send_view(request, pk):
     else:
         messages.error(request, format_api_errors(resp))
     return redirect("merchant-reservations")
+
+
+def messages_view(request):
+    """Dedicated messagerie inbox for merchant <-> association communication."""
+    return render_messagerie(request, "merchant")
 
 
 def collections_view(request):
