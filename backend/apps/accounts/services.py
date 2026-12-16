@@ -1,3 +1,9 @@
+import json
+import logging
+
+import boto3
+from django.conf import settings
+from django.core.mail import send_mail
 from django.db import transaction
 from django.utils import timezone
 from PIL import Image, UnidentifiedImageError
@@ -5,9 +11,49 @@ from rest_framework.exceptions import ValidationError
 
 from .models import ActivityLog, Notification, User
 
+logger = logging.getLogger(__name__)
 
-def notify(user, title, body, link=""):
-    return Notification.objects.create(recipient=user, title=title, body=body, link=link)
+
+def _dispatch_external_notification(user, title, body, link="", *, admin_alert=False):
+    """Publish admin alerts to Amazon SNS and user notifications via SMTP email."""
+    topic_arn = getattr(settings, "AWS_SNS_TOPIC_ARN", "")
+    if admin_alert and topic_arn:
+        try:
+            sns = boto3.client("sns", region_name=getattr(settings, "AWS_SNS_REGION", "us-east-1"))
+            message_text = (
+                f"Donatily — Alerte Administrateur\n\n"
+                f"Titre : {title}\n"
+                f"Message : {body}\n"
+                + (f"Lien : {link}\n" if link else "")
+            )
+            sns.publish(
+                TopicArn=topic_arn,
+                Subject=f"[Donatily] {title}"[:100],
+                Message=message_text,
+                MessageAttributes={
+                    "recipient_role": {"DataType": "String", "StringValue": str(user.role)},
+                },
+            )
+        except Exception as exc:
+            logger.warning("SNS publish failed for %s: %s", user.email, exc)
+
+    if getattr(settings, "EMAIL_HOST", "") and user.email:
+        try:
+            send_mail(
+                subject=f"[Donatily] {title}",
+                message=f"{body}\n\n{link}".strip(),
+                from_email=getattr(settings, "DEFAULT_FROM_EMAIL", "no-reply@donatily.tn"),
+                recipient_list=[user.email],
+                fail_silently=True,
+            )
+        except Exception as exc:
+            logger.warning("SMTP email failed for %s: %s", user.email, exc)
+
+
+def notify(user, title, body, link="", *, admin_alert=False):
+    notification = Notification.objects.create(recipient=user, title=title, body=body, link=link)
+    _dispatch_external_notification(user, title, body, link, admin_alert=admin_alert)
+    return notification
 
 
 def mark_read(notification):

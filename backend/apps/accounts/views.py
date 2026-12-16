@@ -83,12 +83,13 @@ class RegisterAssociationView(APIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
         log_activity(user, "account.register", "user", user.pk, f"Inscription association {user.email}.")
-        for admin_user in User.objects.filter(role=User.Role.ADMIN, is_active=True):
+        for idx, admin_user in enumerate(User.objects.filter(role=User.Role.ADMIN, is_active=True)):
             notify(
                 admin_user,
                 "Nouvelle association à valider",
                 f"L'association « {user.display_name} » ({user.email}) attend votre approbation.",
                 "/admin-portal/users/?status=pending",
+                admin_alert=(idx == 0),
             )
         return Response(token_payload(user, request), status=status.HTTP_201_CREATED)
 
@@ -102,12 +103,13 @@ class RegisterMerchantView(APIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
         log_activity(user, "account.register", "user", user.pk, f"Inscription commerçant {user.email}.")
-        for admin_user in User.objects.filter(role=User.Role.ADMIN, is_active=True):
+        for idx, admin_user in enumerate(User.objects.filter(role=User.Role.ADMIN, is_active=True)):
             notify(
                 admin_user,
                 "Nouveau commerçant à valider",
                 f"Le commerçant « {user.display_name} » ({user.email}) attend votre approbation.",
                 "/admin-portal/users/?status=pending",
+                admin_alert=(idx == 0),
             )
         return Response(token_payload(user, request), status=status.HTTP_201_CREATED)
 
