@@ -128,6 +128,24 @@ Accès Backend :
 - Django Admin : [http://127.0.0.1:8001/admin/](http://127.0.0.1:8001/admin/)
 - Endpoint Healthcheck : [http://127.0.0.1:8001/api/health/](http://127.0.0.1:8001/api/health/)
 
+### Notifications par e-mail
+
+L'API envoie un e-mail à l'utilisateur lorsqu'un administrateur approuve son compte et lorsqu'il reçoit un message direct. Configurez un fournisseur SMTP dans `backend/.env` (ne commitez jamais ce fichier ni ses identifiants) :
+
+```dotenv
+EMAIL_NOTIFICATIONS_ENABLED=True
+EMAIL_HOST=smtp.example.com
+EMAIL_PORT=587
+EMAIL_HOST_USER=your-smtp-user
+EMAIL_HOST_PASSWORD=your-smtp-password
+EMAIL_USE_TLS=True
+EMAIL_USE_SSL=False
+EMAIL_TIMEOUT=20
+DEFAULT_FROM_EMAIL=Donatily <no-reply@example.com>
+```
+
+Adaptez l'hôte, le port et TLS/SSL aux paramètres du fournisseur SMTP; TLS et SSL ne doivent pas être activés simultanément. En production, injectez ces valeurs depuis un gestionnaire de secrets plutôt que dans Git, le code Terraform ou les données utilisateur EC2. Sans SMTP configuré, les notifications restent disponibles dans l'application, mais aucun e-mail n'est envoyé.
+
 ---
 
 ### Étape 2 : Initialisation du Frontend
