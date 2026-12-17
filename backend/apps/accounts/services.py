@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 
 def _dispatch_external_notification(user, title, body, link="", *, admin_alert=False):
-    """Publish admin alerts to Amazon SNS and user notifications via SMTP email."""
+    """Publish admin alerts to Amazon SNS and user notifications via email."""
     topic_arn = getattr(settings, "AWS_SNS_TOPIC_ARN", "")
     if admin_alert and topic_arn:
         try:
@@ -37,15 +37,17 @@ def _dispatch_external_notification(user, title, body, link="", *, admin_alert=F
         except Exception as exc:
             logger.warning("SNS publish failed for %s: %s", user.email, exc)
 
-    if getattr(settings, "EMAIL_HOST", "") and user.email:
+    email_notifications_enabled = getattr(settings, "EMAIL_NOTIFICATIONS_ENABLED", False)
+    if email_notifications_enabled and user.email:
         try:
             send_mail(
                 subject=f"[Donatily] {title}",
                 message=f"{body}\n\n{link}".strip(),
                 from_email=getattr(settings, "DEFAULT_FROM_EMAIL", "no-reply@donatily.tn"),
                 recipient_list=[user.email],
-                fail_silently=True,
+                fail_silently=False,
             )
+            logger.info("Email notification sent to %s: %s", user.email, title)
         except Exception as exc:
             logger.warning("SMTP email failed for %s: %s", user.email, exc)
 
