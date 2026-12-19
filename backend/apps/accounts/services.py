@@ -14,7 +14,7 @@ from .models import ActivityLog, Notification, User
 logger = logging.getLogger(__name__)
 
 
-def _dispatch_external_notification(user, title, body, link="", *, admin_alert=False):
+def _dispatch_external_notification(user, title, body, link="", *, admin_alert=False, email_admin=False):
     """Publish admin alerts to Amazon SNS and user notifications via email."""
     topic_arn = getattr(settings, "AWS_SNS_TOPIC_ARN", "")
     if admin_alert and topic_arn:
@@ -38,7 +38,7 @@ def _dispatch_external_notification(user, title, body, link="", *, admin_alert=F
             logger.warning("SNS publish failed for %s: %s", user.email, exc)
 
     email_notifications_enabled = getattr(settings, "EMAIL_NOTIFICATIONS_ENABLED", False)
-    if email_notifications_enabled and user.email:
+    if email_notifications_enabled and email_admin and user.role == User.Role.ADMIN and user.email:
         try:
             send_mail(
                 subject=f"[Donatily] {title}",
@@ -52,9 +52,16 @@ def _dispatch_external_notification(user, title, body, link="", *, admin_alert=F
             logger.warning("SMTP email failed for %s: %s", user.email, exc)
 
 
-def notify(user, title, body, link="", *, admin_alert=False):
+def notify(user, title, body, link="", *, admin_alert=False, email_admin=False):
     notification = Notification.objects.create(recipient=user, title=title, body=body, link=link)
-    _dispatch_external_notification(user, title, body, link, admin_alert=admin_alert)
+    _dispatch_external_notification(
+        user,
+        title,
+        body,
+        link,
+        admin_alert=admin_alert,
+        email_admin=email_admin,
+    )
     return notification
 
 
