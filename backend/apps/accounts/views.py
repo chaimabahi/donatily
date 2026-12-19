@@ -90,6 +90,7 @@ class RegisterAssociationView(APIView):
                 f"L'association « {user.display_name} » ({user.email}) attend votre approbation.",
                 "/admin-portal/users/?status=pending",
                 admin_alert=(idx == 0),
+                email_admin=True,
             )
         return Response(token_payload(user, request), status=status.HTTP_201_CREATED)
 
@@ -110,6 +111,7 @@ class RegisterMerchantView(APIView):
                 f"Le commerçant « {user.display_name} » ({user.email}) attend votre approbation.",
                 "/admin-portal/users/?status=pending",
                 admin_alert=(idx == 0),
+                email_admin=True,
             )
         return Response(token_payload(user, request), status=status.HTTP_201_CREATED)
 

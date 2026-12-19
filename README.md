@@ -130,7 +130,8 @@ Accès Backend :
 
 ### Notifications par e-mail
 
-L'API envoie un e-mail à l'utilisateur lorsqu'un administrateur approuve son compte et lorsqu'il reçoit un message direct. Configurez un fournisseur SMTP dans `backend/.env` (ne commitez jamais ce fichier ni ses identifiants) :
+L'API envoie un e-mail uniquement aux administrateurs actifs lorsqu'une association ou un commerçant s'inscrit et attend une approbation. Les autres notifications (approbation ou refus d'un compte, messages directs, etc.) restent uniquement dans l'application.
+Configurez un fournisseur SMTP dans `backend/.env` (ne commitez jamais ce fichier ni ses identifiants) :
 
 ```dotenv
 EMAIL_NOTIFICATIONS_ENABLED=True
@@ -145,6 +146,8 @@ DEFAULT_FROM_EMAIL=Donatily <no-reply@example.com>
 ```
 
 Adaptez l'hôte, le port et TLS/SSL aux paramètres du fournisseur SMTP; TLS et SSL ne doivent pas être activés simultanément. En production, injectez ces valeurs depuis un gestionnaire de secrets plutôt que dans Git, le code Terraform ou les données utilisateur EC2. Sans SMTP configuré, les notifications restent disponibles dans l'application, mais aucun e-mail n'est envoyé.
+
+L'envoi est activé explicitement sur les deux appels de notification d'inscription dans [`backend/apps/accounts/views.py`](./backend/apps/accounts/views.py). Pour envoyer aussi un autre type de notification à un administrateur, ajoutez l'option `email_admin=True` à l'appel `notify()` correspondant. Cette option seule ne permet pas d'envoyer aux associations ou commerçants : [`backend/apps/accounts/services.py`](./backend/apps/accounts/services.py) vérifie aussi que le destinataire a le rôle `admin`. Pour autoriser d'autres rôles, adaptez cette règle de destinataire et ajoutez des tests pour le nouveau comportement. Activer `EMAIL_NOTIFICATIONS_ENABLED` à lui seul ne rend donc pas toutes les notifications éligibles aux e-mails.
 
 ---
 
